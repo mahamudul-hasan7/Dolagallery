@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f0c09" id="themeColorMeta" />
+  <meta name="description" content="DOLA — A cinematic, mobile-first golden portrait gallery crafted with warm editorial lighting, Jamdani motifs, and interactive animations." />
+  <title>DOLA — Golden Cinema Gallery</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Hind+Siliguri:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f0c09'/%3E%3Cpath d='M32 10 L54 32 L32 54 L10 32 Z' fill='none' stroke='%23f2be32' stroke-width='2.5'/%3E%3Cpath d='M32 20 L44 32 L32 44 L20 32 Z' fill='%23f2be32'/%3E%3C/svg%3E" />
+
+  <link rel="preload" as="image" href="assets/images/dola-01-golden-veil.jpg" fetchpriority="high" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-loading">
+
+  <!-- Ambient Film Grain & Subtle Vignette -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow--bottom" aria-hidden="true"></div>
+  <canvas id="dustCanvas" class="dust-canvas" aria-hidden="true"></canvas>
+
+  <!-- Custom Magnetic Cursor (Desktop Pointer Only) -->
+  <div class="custom-cursor" id="customCursor" aria-hidden="true">
+    <span class="custom-cursor__label" id="cursorLabel"></span>
+  </div>
+
+  <!-- Reading / Scroll Progress Thread -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Golden Curtain Preloader -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader__panel preloader__panel--top"></div>
+    <div class="preloader__panel preloader__panel--bottom"></div>
+    <div class="preloader__content">
+      <div class="preloader__motif">
+        <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
+          <path d="M24 3 L45 24 L24 45 L3 24 Z" stroke="currentColor" stroke-width="1.2" />
+          <path d="M24 12 L36 24 L24 36 L12 24 Z" stroke="currentColor" stroke-width="1" opacity="0.65" />
+          <circle cx="24" cy="24" r="2.6" fill="currentColor" />
+        </svg>
+      </div>
+      <div class="preloader__wordmark">DOLA</div>
+      <div class="preloader__sub">সোনালি মুহূর্তের ক্যানভাস</div>
+      <div class="preloader__bar">
+        <span class="preloader__bar-fill" id="preloaderFill"></span>
+      </div>
+      <div class="preloader__pct" id="preloaderPct">00%</div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header" id="siteHeader">
+    <a href="#hero" class="brand" aria-label="DOLA Home">
+      <span class="brand__diamond" aria-hidden="true"></span>
+      <span class="brand__name">DOLA</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="#cinema" class="site-nav__link">Cinema</a>
+      <a href="#gallery" class="site-nav__link">Gallery</a>
+      <a href="#deck" class="site-nav__link">Deck</a>
+      <a href="#about" class="site-nav__link">Credits</a>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="icon-btn icon-btn--cinema" id="openCinemaBtn" title="Play Cinematic Reel" aria-label="Play Cinematic Reel">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"></rect>
+          <path d="M10 9.2 L15.2 12 L10 14.8 Z" fill="currentColor" stroke="none"></path>
+        </svg>
+      </button>
+
+      <button type="button" class="icon-btn" id="audioToggleBtn" title="Ambient Sound" aria-label="Toggle ambient sound" aria-pressed="false">
+        <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+          <line x1="22" y1="9" x2="16" y2="15"></line>
+          <line x1="16" y1="9" x2="22" y2="15"></line>
+        </svg>
+        <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+          <path d="M18.8 5.8a9 9 0 0 1 0 12.4"></path>
+        </svg>
+      </button>
+
+      <button type="button" class="icon-btn" id="particlesToggleBtn" title="Toggle Golden Dust" aria-label="Toggle golden particles" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 5.3L19 10.2l-5.1 1.9L12 17.5l-1.9-5.4L5 10.2l5.1-1.9L12 3z"></path>
+          <path d="M19 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" stroke-width="1.4"></path>
+        </svg>
+      </button>
+
+      <button type="button" class="icon-btn" id="themeToggleBtn" title="Switch Theme" aria-label="Switch color theme" aria-pressed="false">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4.2"></circle>
+          <path d="M12 2.5v2.3M12 19.2v2.3M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12h2.3M19.2 12h2.3M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.6 8.6 0 1 0 10.7 10.7z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="mainContent">
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="hero" aria-label="Featured showcase">
+      <div class="hero__backdrop" aria-hidden="true">
+        <img src="assets/images/dola-01-golden-veil.jpg" alt="" class="hero__backdrop-img" />
+        <div class="hero__backdrop-scrim"></div>
+      </div>
+
+      <div class="hero__inner container">
+        <div class="hero__copy">
+          <p class="eyebrow hero__reveal" style="--d: 0.08s">
+            <span class="eyebrow__line"></span>
+            <span>Cinema Edition · Portrait Collection</span>
+          </p>
+
+          <h1 class="hero__title hero__reveal" style="--d: 0.16s">
+            <span class="hero__title-main">DOLA</span>
+            <span class="hero__title-bn" lang="bn">সোনালি ছায়া ও নীরব মায়া</span>
+          </h1>
+
+          <p class="hero__lead hero__reveal" style="--d: 0.24s">
+            Seven intimate frames bathed in Jamdani gold and soft shadow — crafted as an interactive film &amp; portrait gallery for every screen.
+          </p>
+
+          <div class="hero__cta-row hero__reveal" style="--d: 0.32s">
+            <button type="button" class="btn btn--gold" id="heroCinemaBtn">
+              <span class="btn__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                  <path d="M7.5 5.3v13.4c0 .8.9 1.3 1.6.9l10.6-6.7c.7-.4.7-1.4 0-1.8L9.1 4.4c-.7-.4-1.6.1-1.6.9z"></path>
+                </svg>
+              </span>
+              <span>Play Cinema Reel</span>
+            </button>
+            <a href="#gallery" class="btn btn--ghost">
+              <span>Explore Gallery</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14M6 13l6 6 6-6"></path>
+              </svg>
+            </a>
+          </div>
+
+          <div class="hero__meta hero__reveal" style="--d: 0.4s">
+            <div class="hero__stat">
+              <span class="hero__stat-num">07</span>
+              <span class="hero__stat-lbl">Curated Frames</span>
+            </div>
+            <span class="hero__meta-sep" aria-hidden="true"></span>
+            <div class="hero__stat">
+              <span class="hero__stat-num">2.35:1</span>
+              <span class="hero__stat-lbl">Cinema Mode</span>
+            </div>
+            <span class="hero__meta-sep" aria-hidden="true"></span>
+            <div class="hero__stat">
+              <span class="hero__stat-num">2K</span>
+              <span class="hero__stat-lbl">High Res</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero__visual hero__reveal" style="--d: 0.2s">
+          <div class="hero-stage" id="heroStage">
+            <!-- Back Layered Frame -->
+            <button type="button" class="hero-card hero-card--back" data-open-id="dola-02" data-cursor="VIEW" aria-label="Open Soft Reverie portrait">
+              <img src="assets/images/dola-02-soft-reverie.jpg" alt="DOLA veiled portrait looking softly downward in a golden yellow and ivory Jamdani saree" width="1638" height="2047" decoding="async" />
+              <span class="hero-card__caption">02 · Soft Reverie</span>
+            </button>
+
+            <!-- Front Main Portrait Frame -->
+            <button type="button" class="hero-card hero-card--front" data-open-id="dola-01" data-cursor="VIEW" aria-label="Open Golden Veil portrait">
+              <img src="assets/images/dola-01-golden-veil.jpg" alt="DOLA looking toward the camera under a glowing yellow and ivory Jamdani saree veil" width="1638" height="2047" fetchpriority="high" decoding="sync" />
+              <span class="frame-corner frame-corner--tl" aria-hidden="true"></span>
+              <span class="frame-corner frame-corner--tr" aria-hidden="true"></span>
+              <span class="frame-corner frame-corner--bl" aria-hidden="true"></span>
+              <span class="frame-corner frame-corner--br" aria-hidden="true"></span>
+              <span class="hero-card__badge">
+                <span class="hero-card__badge-dot"></span>
+                <span>FEATURED · 01</span>
+              </span>
+              <span class="hero-card__caption">01 · Golden Veil</span>
+            </button>
+
+            <!-- Rotating Cinema Stamp -->
+            <div class="cinema-stamp" aria-hidden="true">
+              <svg viewBox="0 0 120 120" class="cinema-stamp__svg">
+                <defs>
+                  <path id="stampCircle" d="M 60,60 m -44,0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
+                </defs>
+                <text fill="currentColor" font-size="9.5" letter-spacing="3.2">
+                  <textPath href="#stampCircle">• DOLA CINEMA • GOLDEN EDITION • 2027 </textPath>
+                </text>
+              </svg>
+              <span class="cinema-stamp__core">◆</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a href="#cinema" class="scroll-cue" aria-label="Scroll to cinema reel">
+        <span class="scroll-cue__line"></span>
+        <span class="scroll-cue__text">Scroll</span>
+      </a>
+    </section>
+
+    <!-- JAMDANI MARQUEE RIBBON -->
+    <div class="marquee-strip" aria-hidden="true">
+      <div class="marquee-track">
+        <span>DOLA</span><span class="mq-diamond">◆</span>
+        <span>GOLDEN VEIL</span><span class="mq-diamond">◆</span>
+        <span>SOFT REVERIE</span><span class="mq-diamond">◆</span>
+        <span>QUIET GRACE</span><span class="mq-diamond">◆</span>
+        <span>STILL GLOW</span><span class="mq-diamond">◆</span>
+        <span>WARM HORIZON</span><span class="mq-diamond">◆</span>
+        <span>MIRROR STUDY</span><span class="mq-diamond">◆</span>
+        <span>COLORS TOGETHER</span><span class="mq-diamond">◆</span>
+        <span>DOLA</span><span class="mq-diamond">◆</span>
+        <span>GOLDEN VEIL</span><span class="mq-diamond">◆</span>
+        <span>SOFT REVERIE</span><span class="mq-diamond">◆</span>
+        <span>QUIET GRACE</span><span class="mq-diamond">◆</span>
+        <span>STILL GLOW</span><span class="mq-diamond">◆</span>
+        <span>WARM HORIZON</span><span class="mq-diamond">◆</span>
+        <span>MIRROR STUDY</span><span class="mq-diamond">◆</span>
+        <span>COLORS TOGETHER</span><span class="mq-diamond">◆</span>
+      </div>
+    </div>
+
+    <!-- INLINE CINEMATIC REEL STAGE -->
+    <section class="section cinema-section" id="cinema" aria-labelledby="cinemaHeading">
+      <div class="container">
+        <div class="section-head reveal-up">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow__line"></span>
+              <span>Act I · Motion Frame</span>
+            </p>
+            <h2 class="section-title" id="cinemaHeading">Cinematic Reel</h2>
+          </div>
+          <p class="section-desc">
+            Slow Ken Burns camera drift, widescreen letterbox framing, warm light-leak dissolves, and touch swipe controls — built for desktop theater or vertical mobile viewing.
+          </p>
+        </div>
+
+        <div class="cinema-shell reveal-up" data-ratio="scope" id="cinemaShell">
+          <!-- Stage -->
+          <div class="cinema-stage" id="cinemaStage" data-cursor="PLAY" role="region" aria-label="Cinematic photo reel preview">
+            <div class="cinema-slides" id="inlineCinemaSlides"></div>
+
+            <!-- Warm Flare / Light Leak Overlay -->
+            <div class="cinema-flare" id="inlineCinemaFlare" aria-hidden="true"></div>
+            <div class="cinema-vignette" aria-hidden="true"></div>
+
+            <!-- Letterbox Bars -->
+            <div class="letterbox letterbox--top" aria-hidden="true"></div>
+            <div class="letterbox letterbox--bottom" aria-hidden="true"></div>
+
+            <!-- Top Cinema HUD -->
+            <div class="cinema-hud-top">
+              <div class="cinema-rec">
+                <span class="cinema-rec__dot"></span>
+                <span id="inlineCinemaModeTag">CINEMA 2.35:1</span>
+              </div>
+              <div class="cinema-timecode" id="inlineCinemaTimecode">01 / 07</div>
+            </div>
+
+            <!-- Bottom Chapter Title -->
+            <div class="cinema-caption-overlay">
+              <span class="cinema-chapter" id="inlineCinemaChapter">SCENE I</span>
+              <h3 class="cinema-frame-title" id="inlineCinemaTitle">Golden Veil</h3>
+              <p class="cinema-frame-bn" id="inlineCinemaBn" lang="bn">সোনালি ঘোমটা</p>
+            </div>
+
+            <!-- Segmented Progress Bar -->
+            <div class="cinema-segments" id="inlineCinemaSegments" aria-hidden="true"></div>
+          </div>
+
+          <!-- Controls Toolbar -->
+          <div class="cinema-controls">
+            <div class="cinema-controls__left">
+              <button type="button" class="ctrl-btn" id="inlinePrevBtn" aria-label="Previous scene">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+              </button>
+              <button type="button" class="ctrl-btn ctrl-btn--primary" id="inlinePlayBtn" aria-label="Pause reel" aria-pressed="true">
+                <svg class="icon-pause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"></rect><rect x="13.5" y="5" width="4" height="14" rx="1"></rect></svg>
+                <svg class="icon-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.5v13c0 .8.9 1.2 1.5.8l9.8-6.5c.6-.4.6-1.2 0-1.6L9.5 4.7c-.6-.4-1.5 0-1.5.8z"></path></svg>
+              </button>
+              <button type="button" class="ctrl-btn" id="inlineNextBtn" aria-label="Next scene">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+              </button>
+            </div>
+
+            <div class="cinema-ratio-group" role="group" aria-label="Cinema frame aspect ratio">
+              <button type="button" class="ratio-pill is-active" data-ratio="scope">2.35:1</button>
+              <button type="button" class="ratio-pill" data-ratio="wide">16:9</button>
+              <button type="button" class="ratio-pill" data-ratio="portrait">4:5</button>
+            </div>
+
+            <button type="button" class="ctrl-btn ctrl-btn--expand" id="inlineFullscreenBtn" aria-label="Open fullscreen cinema player">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"></path>
+              </svg>
+              <span>Full Theater</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JAMDANI DIAMOND DIVIDER -->
+    <div class="jamdani-divider" aria-hidden="true">
+      <span class="jamdani-divider__line"></span>
+      <svg viewBox="0 0 80 18" width="80" height="18" fill="none">
+        <path d="M4 9 L12 3 L20 9 L12 15 Z" stroke="currentColor" stroke-width="1" opacity="0.55" />
+        <path d="M28 9 L40 1.5 L52 9 L40 16.5 Z" stroke="currentColor" stroke-width="1.2" />
+        <circle cx="40" cy="9" r="2.2" fill="currentColor" />
+        <path d="M60 9 L68 3 L76 9 L68 15 Z" stroke="currentColor" stroke-width="1" opacity="0.55" />
+      </svg>
+      <span class="jamdani-divider__line"></span>
+    </div>
+
+    <!-- CURATED GALLERY SECTION -->
+    <section class="section gallery-section" id="gallery" aria-labelledby="galleryHeading">
+      <div class="container">
+        <div class="section-head reveal-up">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow__line"></span>
+              <span>Act II · The Archive</span>
+            </p>
+            <h2 class="section-title" id="galleryHeading">Curated Gallery</h2>
+          </div>
+          <p class="section-desc">
+            Tap any frame for fullscreen zoom, pinch gestures, download, and filmstrip navigation. Switch between Editorial flow and balanced Grid anytime.
+          </p>
+        </div>
+
+        <!-- Filter & Layout Toolbar -->
+        <div class="gallery-toolbar reveal-up">
+          <div class="filter-bar" id="filterBar" role="tablist" aria-label="Filter photographs">
+            <span class="filter-bar__thumb" id="filterThumb" aria-hidden="true"></span>
+            <button type="button" class="filter-btn is-active" role="tab" aria-selected="true" data-filter="all">All <span class="count" data-count-for="all">7</span></button>
+            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="closeup">Close-ups <span class="count" data-count-for="closeup">4</span></button>
+            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="portrait">Portraits <span class="count" data-count-for="portrait">2</span></button>
+            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="group">Group <span class="count" data-count-for="group">1</span></button>
+            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="saved">Saved <span class="count" data-count-for="saved">0</span></button>
+          </div>
+
+          <div class="view-switch" role="group" aria-label="Gallery layout view">
+            <button type="button" class="view-btn is-active" data-view="editorial" title="Editorial Layout" aria-label="Editorial layout">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="8" height="11" rx="1.5"></rect>
+                <rect x="13" y="3" width="8" height="7" rx="1.5"></rect>
+                <rect x="13" y="12" width="8" height="9" rx="1.5"></rect>
+                <rect x="3" y="16" width="8" height="5" rx="1.5"></rect>
+              </svg>
+              <span>Editorial</span>
+            </button>
+            <button type="button" class="view-btn" data-view="grid" title="Uniform Grid" aria-label="Uniform grid layout">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="8" height="8" rx="1.5"></rect>
+                <rect x="13" y="3" width="8" height="8" rx="1.5"></rect>
+                <rect x="3" y="13" width="8" height="8" rx="1.5"></rect>
+                <rect x="13" y="13" width="8" height="8" rx="1.5"></rect>
+              </svg>
+              <span>Grid</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Gallery Items Container -->
+        <div class="gallery-grid" id="galleryGrid" data-view="editorial"></div>
+
+        <!-- Empty State (for Saved filter when none favorited) -->
+        <div class="gallery-empty" id="galleryEmpty" hidden>
+          <div class="gallery-empty__icon">♡</div>
+          <h3>No saved frames yet</h3>
+          <p>Tap the heart icon on any photograph to keep your favorites right here.</p>
+          <button type="button" class="btn btn--ghost" id="resetFilterBtn">Show All Frames</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- JAMDANI DIAMOND DIVIDER -->
+    <div class="jamdani-divider" aria-hidden="true">
+      <span class="jamdani-divider__line"></span>
+      <svg viewBox="0 0 80 18" width="80" height="18" fill="none">
+        <path d="M4 9 L12 3 L20 9 L12 15 Z" stroke="currentColor" stroke-width="1" opacity="0.55" />
+        <path d="M28 9 L40 1.5 L52 9 L40 16.5 Z" stroke="currentColor" stroke-width="1.2" />
+        <circle cx="40" cy="9" r="2.2" fill="currentColor" />
+        <path d="M60 9 L68 3 L76 9 L68 15 Z" stroke="currentColor" stroke-width="1" opacity="0.55" />
+      </svg>
+      <span class="jamdani-divider__line"></span>
+    </div>
+
+    <!-- INTERACTIVE 3D SWIPEABLE CARD DECK -->
+    <section class="section deck-section" id="deck" aria-labelledby="deckHeading">
+      <div class="container">
+        <div class="deck-layout">
+          <div class="deck-info reveal-up">
+            <p class="eyebrow">
+              <span class="eyebrow__line"></span>
+              <span>Act III · Tactile Prints</span>
+            </p>
+            <h2 class="section-title" id="deckHeading">Interactive Deck</h2>
+            <p class="section-desc">
+              Drag or swipe the top print left and right to cycle through the collection with spring physics — or shuffle them for a fresh sequence.
+            </p>
+
+            <div class="deck-active-meta" id="deckActiveMeta">
+              <div class="deck-index-line">
+                <span class="deck-index-cur" id="deckIndexCur">01</span>
+                <span class="deck-index-slash">/</span>
+                <span class="deck-index-tot">07</span>
+                <span class="deck-pill" id="deckCategoryPill">Close-up</span>
+              </div>
+              <h3 class="deck-card-title" id="deckCardTitle">Golden Veil</h3>
+              <p class="deck-card-bn" id="deckCardBn" lang="bn">সোনালি ঘোমটা</p>
+              <p class="deck-card-note" id="deckCardNote">Direct gaze beneath a glowing yellow and ivory Jamdani veil, framed in warm evening shadow.</p>
+            </div>
+
+            <div class="deck-controls">
+              <button type="button" class="ctrl-btn" id="deckPrevBtn" aria-label="Previous card">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+              </button>
+              <button type="button" class="ctrl-btn ctrl-btn--label" id="deckShuffleBtn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg>
+                <span>Shuffle</span>
+              </button>
+              <button type="button" class="ctrl-btn" id="deckNextBtn" aria-label="Next card">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+              </button>
+              <button type="button" class="ctrl-btn ctrl-btn--label ctrl-btn--outline" id="deckOpenBtn">
+                <span>View Full</span>
+              </button>
+            </div>
+
+            <div class="deck-dots" id="deckDots" aria-label="Card position indicators"></div>
+          </div>
+
+          <div class="deck-stage-wrap reveal-up">
+            <div class="deck-stage" id="deckStage" data-cursor="DRAG" aria-label="Swipeable 3D photo deck"></div>
+            <p class="deck-hint">
+              <span class="deck-hint__arrow">←</span>
+              <span>Swipe or drag card</span>
+              <span class="deck-hint__arrow">→</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREDITS & PALETTE FOOTER -->
+    <footer class="credits-section" id="about">
+      <div class="container">
+        <div class="credits-header reveal-up">
+          <p class="credits-eyebrow">End Credits</p>
+          <div class="credits-title">DOLA</div>
+          <p class="credits-bn" lang="bn">আলো, ছায়া ও জামদানির গল্প</p>
+        </div>
+
+        <div class="credits-grid reveal-up">
+          <div class="credits-item">
+            <span class="credits-label">Featuring</span>
+            <span class="credits-value">DOLA Portrait Series</span>
+          </div>
+          <div class="credits-item">
+            <span class="credits-label">Collection</span>
+            <span class="credits-value">07 High-Res JPGs (4 Portrait · 3 Landscape)</span>
+          </div>
+          <div class="credits-item">
+            <span class="credits-label">Experience</span>
+            <span class="credits-value">Cinema 2.35:1 · Touch Deck · Lightbox Zoom</span>
+          </div>
+          <div class="credits-item">
+            <span class="credits-label">Palette (Tap to Copy)</span>
+            <div class="palette-swatches">
+              <button type="button" class="swatch" data-color="#F2BE32" style="--sw: #F2BE32" title="Copy Marigold Gold #F2BE32">
+                <span class="swatch__dot"></span>
+                <span>#F2BE32</span>
+              </button>
+              <button type="button" class="swatch" data-color="#FAF4E6" style="--sw: #FAF4E6" title="Copy Ivory Cream #FAF4E6">
+                <span class="swatch__dot"></span>
+                <span>#FAF4E6</span>
+              </button>
+              <button type="button" class="swatch" data-color="#0F0C09" style="--sw: #0F0C09" title="Copy Espresso Noir #0F0C09">
+                <span class="swatch__dot"></span>
+                <span>#0F0C09</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="credits-actions reveal-up">
+          <button type="button" class="btn btn--gold" id="footerCinemaBtn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path d="M7.5 5.3v13.4c0 .8.9 1.3 1.6.9l10.6-6.7c.7-.4.7-1.4 0-1.8L9.1 4.4c-.7-.4-1.6.1-1.6.9z"></path>
+            </svg>
+            <span>Watch Full Cinema Reel</span>
+          </button>
+          <a href="#hero" class="btn btn--ghost">Back to Top ↑</a>
+        </div>
+
+        <div class="credits-bottom">
+          <span>Crafted for Mobile, Tablet &amp; Desktop</span>
+          <span class="credits-diamond" aria-hidden="true">◆</span>
+          <span>DOLA Archive · 2027</span>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- MOBILE FLOATING BOTTOM DOCK -->
+  <nav class="mobile-dock" id="mobileDock" aria-label="Quick mobile navigation">
+    <a href="#cinema" class="dock-item" data-section="cinema">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"></rect><path d="M10 9.2l5.2 2.8-5.2 2.8V9.2z" fill="currentColor" stroke="none"></path></svg>
+      <span>Cinema</span>
+    </a>
+    <a href="#gallery" class="dock-item" data-section="gallery">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.4"></rect><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.4"></rect><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.4"></rect><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.4"></rect></svg>
+      <span>Gallery</span>
+    </a>
+    <a href="#deck" class="dock-item" data-section="deck">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="16" rx="2"></rect><path d="M3.5 7.5v10a1.5 1.5 0 0 0 1.5 1.5h1M19 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-1"></path></svg>
+      <span>Deck</span>
+    </a>
+    <button type="button" class="dock-item dock-item--gold" id="dockPlayBtn" aria-label="Open Fullscreen Cinema Reel">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.5v13c0 .8.9 1.2 1.5.8l9.8-6.5c.6-.4.6-1.2 0-1.6L9.5 4.7c-.6-.4-1.5 0-1.5.8z"></path></svg>
+      <span>Reel</span>
+    </button>
+  </nav>
+
+  <!-- FULLSCREEN CINEMA THEATER PLAYER -->
+  <div class="cinema-modal" id="cinemaModal" role="dialog" aria-modal="true" aria-label="Fullscreen Cinema Reel" aria-hidden="true">
+    <div class="cinema-modal__stage" id="cinemaModalStage">
+      <div class="cinema-slides" id="modalCinemaSlides"></div>
+      <div class="cinema-flare" id="modalCinemaFlare" aria-hidden="true"></div>
+      <div class="cinema-vignette cinema-vignette--strong" aria-hidden="true"></div>
+
+      <!-- Letterbox Bars -->
+      <div class="cinema-modal__bar cinema-modal__bar--top" aria-hidden="true"></div>
+      <div class="cinema-modal__bar cinema-modal__bar--bottom" aria-hidden="true"></div>
+
+      <!-- Touch Tap Zones -->
+      <div class="cinema-tap-zones" aria-hidden="true">
+        <button type="button" class="tap-zone tap-zone--prev" id="modalTapPrev" tabindex="-1"></button>
+        <button type="button" class="tap-zone tap-zone--toggle" id="modalTapToggle" tabindex="-1"></button>
+        <button type="button" class="tap-zone tap-zone--next" id="modalTapNext" tabindex="-1"></button>
+      </div>
+
+      <!-- Auto-Hiding Top Chrome -->
+      <div class="cinema-modal__top cinema-hud">
+        <div class="cinema-segments cinema-segments--modal" id="modalCinemaSegments"></div>
+        <div class="cinema-modal__top-row">
+          <div class="cinema-modal__brand">
+            <span class="cinema-rec__dot"></span>
+            <span>DOLA · CINEMA</span>
+          </div>
+          <div class="cinema-modal__top-actions">
+            <button type="button" class="modal-pill" id="modalFitToggle" title="Switch frame fit">Scope</button>
+            <button type="button" class="modal-pill" id="modalSpeedToggle" title="Playback speed">Normal</button>
+            <button type="button" class="modal-icon-btn" id="modalAudioBtn" aria-label="Toggle ambient sound">
+              <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"></path><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>
+              <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
+            </button>
+            <button type="button" class="modal-icon-btn" id="closeCinemaModalBtn" aria-label="Close cinema player">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Chapter Title & Transport -->
+      <div class="cinema-modal__bottom cinema-hud">
+        <div class="cinema-modal__title-block">
+          <span class="cinema-chapter" id="modalCinemaChapter">SCENE I · 01 / 07</span>
+          <h3 class="cinema-modal__title" id="modalCinemaTitle">Golden Veil</h3>
+          <p class="cinema-modal__bn" id="modalCinemaBn" lang="bn">সোনালি ঘোমটা</p>
+        </div>
+
+        <div class="cinema-modal__controls">
+          <button type="button" class="modal-icon-btn" id="modalPrevBtn" aria-label="Previous scene">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+          </button>
+          <button type="button" class="modal-icon-btn modal-icon-btn--gold" id="modalPlayBtn" aria-label="Pause cinema">
+            <svg class="icon-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"></rect><rect x="13.5" y="5" width="4" height="14" rx="1"></rect></svg>
+            <svg class="icon-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5.5v13c0 .8.9 1.2 1.5.8l9.8-6.5c.6-.4.6-1.2 0-1.6L9.5 4.7c-.6-.4-1.5 0-1.5.8z"></path></svg>
+          </button>
+          <button type="button" class="modal-icon-btn" id="modalNextBtn" aria-label="Next scene">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Opening Curtain Flash -->
+      <div class="cinema-modal__intro" id="cinemaModalIntro" aria-hidden="true">
+        <span class="cinema-modal__intro-tag">A GOLDEN COLLECTION</span>
+        <span class="cinema-modal__intro-name">DOLA</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN INTERACTIVE LIGHTBOX -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photograph viewer" aria-hidden="true">
+    <div class="lightbox__backdrop" id="lightboxBackdrop"></div>
+
+    <div class="lightbox__top">
+      <div class="lightbox__counter">
+        <span id="lbIndex">01</span>
+        <span class="lightbox__sep">/</span>
+        <span id="lbTotal">07</span>
+        <span class="lightbox__title-mini" id="lbTitleMini">Golden Veil</span>
+      </div>
+
+      <div class="lightbox__actions">
+        <button type="button" class="lb-btn" id="lbFavBtn" aria-label="Save favorite" aria-pressed="false" title="Save to favorites">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20.4l-1.3-1.2C5.4 14.3 2 11.2 2 7.4A4.9 4.9 0 0 1 7 2.5c1.7 0 3.3.8 4.4 2.1h1.2A5.7 5.7 0 0 1 17 2.5a4.9 4.9 0 0 1 5 4.9c0 3.8-3.4 6.9-8.7 11.8L12 20.4z"></path>
+          </svg>
+        </button>
+        <button type="button" class="lb-btn" id="lbCinemaFromHereBtn" aria-label="Play cinema from this frame" title="Play Cinema from here">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"></rect>
+            <path d="M10 9.2l5.2 2.8-5.2 2.8V9.2z" fill="currentColor" stroke="none"></path>
+          </svg>
+        </button>
+        <a class="lb-btn" id="lbDownloadBtn" href="#" download aria-label="Download photograph" title="Download JPG">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"></path>
+          </svg>
+        </a>
+        <button type="button" class="lb-btn" id="lbShareBtn" aria-label="Share photograph" title="Share">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="2.5"></circle>
+            <circle cx="6" cy="12" r="2.5"></circle>
+            <circle cx="18" cy="19" r="2.5"></circle>
+            <path d="M8.3 10.8l7.4-4.5M8.3 13.2l7.4 4.5"></path>
+          </svg>
+        </button>
+        <button type="button" class="lb-btn lb-btn--close" id="lbCloseBtn" aria-label="Close viewer" title="Close (Esc)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="lightbox__stage" id="lbStage">
+      <button type="button" class="lb-nav lb-nav--prev" id="lbPrevBtn" aria-label="Previous photograph">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+      </button>
+
+      <div class="lightbox__canvas" id="lbCanvas">
+        <img id="lbImg" class="lightbox__img" src="" alt="" draggable="false" />
+      </div>
+
+      <button type="button" class="lb-nav lb-nav--next" id="lbNextBtn" aria-label="Next photograph">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+      </button>
+    </div>
+
+    <div class="lightbox__bottom">
+      <div class="lightbox__caption-row">
+        <div class="lightbox__meta">
+          <h3 id="lbCaptionTitle">Golden Veil</h3>
+          <p id="lbCaptionBn" lang="bn">সোনালি ঘোমটা</p>
+        </div>
+        <div class="lightbox__zoom-controls" aria-label="Zoom controls">
+          <button type="button" class="zoom-btn" id="lbZoomOutBtn" aria-label="Zoom out">−</button>
+          <span class="zoom-pct" id="lbZoomPct">100%</span>
+          <button type="button" class="zoom-btn" id="lbZoomInBtn" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+      <div class="lightbox__filmstrip" id="lbFilmstrip" aria-label="Thumbnail strip"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
