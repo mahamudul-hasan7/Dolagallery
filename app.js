@@ -207,9 +207,28 @@
   }
 
   /* =========================================================
-     BANGLA ROMANTIC MUSIC PLAYER (Real MP3 Playlist — CC BY 4.0)
-     Rabindra Sangeet · Piano by Paramanu Sarkar (Wikimedia Commons)
+     BANGLA ROMANTIC MUSIC PLAYER
+     Mode 1: Official YouTube Vocal Songs (Gaanchill / Live Tech / SVF)
+     Mode 2: Offline Rabindra Sangeet Piano MP3s (CC BY 4.0)
      ========================================================= */
+
+  const YT_TRACKS = [
+    {
+      id: 'RWnFowWtT78',
+      bn: 'ঝুম — Minar Rahman',
+      en: 'Gaanchill Music · Official YouTube'
+    },
+    {
+      id: 'nAnHcdOLQ_8',
+      bn: 'চলো নিরালায় — Poran',
+      en: 'Ayon & Atiya · Live Tech Official'
+    },
+    {
+      id: 'f6-FZFqmZgI',
+      bn: 'ভালবাসার মরশুম — Arijit Singh',
+      en: 'X=Prem · SVF Official YouTube'
+    }
+  ];
 
   const BANGLA_TRACKS = [
     {
@@ -235,140 +254,230 @@
     audio.volume = 0.72;
     audio.src = BANGLA_TRACKS[0].src;
 
-    let trackIdx = 0;
-    let playing = false;
-    let userMuted = false;
+    let mode = 'youtube'; // 'youtube' | 'piano'
+    let ytIdx = 0;
+    let pianoIdx = 0;
+    let ytActive = false;
+    let pianoPlaying = false;
+    let userClosed = false;
     let barOpen = false;
 
     const getEls = () => ({
       bar: $('#musicBar'),
+      paneYt: $('#musicPaneYt'),
+      panePiano: $('#musicPanePiano'),
+      ytFrame: $('#ytPlayer'),
+      ytBn: $('#ytTitleBn'),
+      ytEn: $('#ytTitleEn'),
+      ytLink: $('#musicYtLink'),
       bn: $('#musicTitleBn'),
       en: $('#musicTitleEn'),
       fill: $('#musicProgressFill'),
       playBtn: $('#musicPlayBtn')
     });
 
-    function loadTrack(idx, autoPlay) {
-      trackIdx = ((idx % BANGLA_TRACKS.length) + BANGLA_TRACKS.length) % BANGLA_TRACKS.length;
-      const t = BANGLA_TRACKS[trackIdx];
+    function buildYtEmbed(videoId, autoplay = true) {
+      return `https://www.youtube.com/embed/${videoId}?autoplay=${autoplay ? 1 : 0}&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=${videoId}`;
+    }
+
+    function stopYoutube() {
+      const { ytFrame } = getEls();
+      if (ytFrame && ytFrame.getAttribute('src')) {
+        ytFrame.setAttribute('src', 'about:blank');
+      }
+      ytActive = false;
+    }
+
+    function loadYtTrack(idx, autoplay = true) {
+      ytIdx = ((idx % YT_TRACKS.length) + YT_TRACKS.length) % YT_TRACKS.length;
+      const t = YT_TRACKS[ytIdx];
+      mode = 'youtube';
+      barOpen = true;
+      userClosed = false;
+
+      // Stop offline MP3 so two songs never clash
+      audio.pause();
+      pianoPlaying = false;
+
+      const { ytFrame } = getEls();
+      if (ytFrame) {
+        ytFrame.setAttribute('src', buildYtEmbed(t.id, autoplay));
+      }
+      ytActive = true;
+      syncUI();
+      showToast(`♪ ${t.bn}`);
+    }
+
+    function loadPianoTrack(idx, autoPlay = true) {
+      pianoIdx = ((idx % BANGLA_TRACKS.length) + BANGLA_TRACKS.length) % BANGLA_TRACKS.length;
+      const t = BANGLA_TRACKS[pianoIdx];
+      mode = 'piano';
+      barOpen = true;
+      userClosed = false;
+      stopYoutube();
+
       audio.src = t.src;
       audio.currentTime = 0;
       syncUI();
-      if (autoPlay) {
-        play(true);
-      }
+      if (autoPlay) playPiano(true);
     }
 
-    function play(isUserAction = false) {
-      if (isUserAction) userMuted = false;
+    function playPiano(isUserAction = false) {
+      if (isUserAction) userClosed = false;
       barOpen = true;
+      stopYoutube();
       const p = audio.play();
-      playing = true;
+      pianoPlaying = true;
       syncUI();
       if (p && typeof p.catch === 'function') {
         p.catch(() => {
-          playing = false;
+          pianoPlaying = false;
           syncUI();
           if (isUserAction) showToast('Tap play again to start audio');
         });
       }
     }
 
-    function pause(isUserAction = false) {
-      if (isUserAction) userMuted = true;
+    function pausePiano(isUserAction = false) {
+      if (isUserAction) userClosed = true;
       audio.pause();
-      playing = false;
+      pianoPlaying = false;
       syncUI();
+    }
+
+    function switchMode(nextMode) {
+      if (nextMode === 'youtube') {
+        loadYtTrack(ytIdx, true);
+      } else {
+        loadPianoTrack(pianoIdx, true);
+      }
     }
 
     function toggle() {
-      if (playing) {
-        pause(true);
-        showToast('Song paused');
-      } else {
-        play(true);
-        showToast(`♪ ${BANGLA_TRACKS[trackIdx].bn}`);
-      }
-    }
-
-    function startIfNotMuted() {
-      if (!playing && !userMuted) {
-        play(false);
-      }
-    }
-
-    function next() {
-      loadTrack(trackIdx + 1, true);
-      showToast(`♪ ${BANGLA_TRACKS[trackIdx].bn}`);
-    }
-
-    function prev() {
-      if (audio.currentTime > 4) {
-        audio.currentTime = 0;
+      if (mode === 'youtube') {
+        if (barOpen && ytActive) {
+          closePlayer();
+          showToast('Song stopped');
+        } else {
+          loadYtTrack(ytIdx, true);
+        }
         return;
       }
-      loadTrack(trackIdx - 1, true);
-      showToast(`♪ ${BANGLA_TRACKS[trackIdx].bn}`);
+      if (pianoPlaying) {
+        pausePiano(true);
+        showToast('Song paused');
+      } else {
+        playPiano(true);
+        showToast(`♪ ${BANGLA_TRACKS[pianoIdx].bn}`);
+      }
     }
 
-    function selectTrack(idx) {
-      loadTrack(idx, true);
-      showToast(`♪ ${BANGLA_TRACKS[trackIdx].bn}`);
+    function togglePianoPlay() {
+      if (pianoPlaying) {
+        pausePiano(true);
+        showToast('Song paused');
+      } else {
+        playPiano(true);
+        showToast(`♪ ${BANGLA_TRACKS[pianoIdx].bn}`);
+      }
     }
 
-    function hideBar() {
+    function closePlayer() {
+      stopYoutube();
+      audio.pause();
+      pianoPlaying = false;
       barOpen = false;
+      userClosed = true;
       syncUI();
     }
 
-    function playChime() {
-      // Real Bangla song plays continuously without synthetic chime overlap
+    function startIfNotMuted() {
+      if (!userClosed && !ytActive && !pianoPlaying) {
+        loadYtTrack(ytIdx, true);
+      }
     }
 
+    function nextPiano() { loadPianoTrack(pianoIdx + 1, true); showToast(`♪ ${BANGLA_TRACKS[pianoIdx].bn}`); }
+    function prevPiano() {
+      if (audio.currentTime > 4) { audio.currentTime = 0; return; }
+      loadPianoTrack(pianoIdx - 1, true);
+      showToast(`♪ ${BANGLA_TRACKS[pianoIdx].bn}`);
+    }
+
+    function nextYt() { loadYtTrack(ytIdx + 1, true); }
+    function prevYt() { loadYtTrack(ytIdx - 1, true); }
+
+    function playChime() {}
+
     function syncUI() {
-      const { bar, bn, en, playBtn } = getEls();
-      const t = BANGLA_TRACKS[trackIdx];
+      const { bar, paneYt, panePiano, ytBn, ytEn, ytLink, bn, en, playBtn } = getEls();
+      const yt = YT_TRACKS[ytIdx];
+      const pt = BANGLA_TRACKS[pianoIdx];
+      const isAnyPlaying = ytActive || pianoPlaying;
 
       ['#audioToggleBtn', '#modalAudioBtn'].forEach((sel) => {
         const btn = $(sel);
         if (!btn) return;
-        btn.classList.toggle('is-playing', playing);
-        btn.setAttribute('aria-pressed', String(playing));
+        btn.classList.toggle('is-playing', isAnyPlaying);
+        btn.setAttribute('aria-pressed', String(isAnyPlaying));
       });
 
       if (bar) {
+        bar.setAttribute('data-mode', mode);
         bar.classList.toggle('is-open', barOpen);
-        bar.classList.toggle('is-playing', playing);
+        bar.classList.toggle('is-playing', pianoPlaying);
         bar.setAttribute('aria-hidden', String(!barOpen));
       }
-      if (bn) bn.textContent = t.bn;
-      if (en) en.textContent = t.en;
+      if (paneYt) paneYt.hidden = mode !== 'youtube';
+      if (panePiano) panePiano.hidden = mode !== 'piano';
+
+      $$('.mode-tab').forEach((tab) => {
+        const active = tab.dataset.musicMode === mode;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+
+      if (ytBn) ytBn.textContent = yt.bn;
+      if (ytEn) ytEn.textContent = yt.en;
+      if (ytLink) ytLink.href = `https://www.youtube.com/watch?v=${yt.id}`;
+
+      if (bn) bn.textContent = pt.bn;
+      if (en) en.textContent = pt.en;
       if (playBtn) {
-        playBtn.classList.toggle('is-paused', !playing);
-        playBtn.setAttribute('aria-label', playing ? 'Pause song' : 'Play song');
+        playBtn.classList.toggle('is-paused', !pianoPlaying);
+        playBtn.setAttribute('aria-label', pianoPlaying ? 'Pause song' : 'Play song');
       }
 
-      $$('.track-chip').forEach((chip) => {
-        chip.classList.toggle('is-active', Number(chip.dataset.trackIdx) === trackIdx && playing);
+      $$('.track-chip[data-yt-idx]').forEach((chip) => {
+        chip.classList.toggle('is-active', ytActive && Number(chip.dataset.ytIdx) === ytIdx);
+      });
+      $$('.track-chip[data-track-idx]').forEach((chip) => {
+        chip.classList.toggle('is-active', pianoPlaying && Number(chip.dataset.trackIdx) === pianoIdx);
       });
     }
 
     function initControls() {
-      audio.addEventListener('ended', () => {
-        loadTrack(trackIdx + 1, true);
-      });
+      audio.addEventListener('ended', () => loadPianoTrack(pianoIdx + 1, true));
       audio.addEventListener('timeupdate', () => {
         const { fill } = getEls();
         if (!fill || !audio.duration) return;
         fill.style.width = `${Math.min(100, (audio.currentTime / audio.duration) * 100)}%`;
       });
-      audio.addEventListener('play', () => { playing = true; syncUI(); });
-      audio.addEventListener('pause', () => { playing = false; syncUI(); });
+      audio.addEventListener('play', () => { pianoPlaying = true; syncUI(); });
+      audio.addEventListener('pause', () => { pianoPlaying = false; syncUI(); });
 
-      $('#musicPlayBtn')?.addEventListener('click', toggle);
-      $('#musicPrevBtn')?.addEventListener('click', prev);
-      $('#musicNextBtn')?.addEventListener('click', next);
-      $('#musicCloseBtn')?.addEventListener('click', hideBar);
+      $$('.mode-tab').forEach((tab) => {
+        tab.addEventListener('click', () => switchMode(tab.dataset.musicMode));
+      });
+
+      $('#heroSongBtn')?.addEventListener('click', () => loadYtTrack(0, true));
+      $('#ytPrevBtn')?.addEventListener('click', prevYt);
+      $('#ytNextBtn')?.addEventListener('click', nextYt);
+
+      $('#musicPlayBtn')?.addEventListener('click', togglePianoPlay);
+      $('#musicPrevBtn')?.addEventListener('click', prevPiano);
+      $('#musicNextBtn')?.addEventListener('click', nextPiano);
+      $('#musicCloseBtn')?.addEventListener('click', closePlayer);
 
       $('#musicProgress')?.addEventListener('click', (e) => {
         if (!audio.duration) return;
@@ -377,14 +486,17 @@
         audio.currentTime = ratio * audio.duration;
       });
 
-      $$('.track-chip').forEach((chip) => {
-        chip.addEventListener('click', () => selectTrack(Number(chip.dataset.trackIdx)));
+      $$('.track-chip[data-yt-idx]').forEach((chip) => {
+        chip.addEventListener('click', () => loadYtTrack(Number(chip.dataset.ytIdx), true));
+      });
+      $$('.track-chip[data-track-idx]').forEach((chip) => {
+        chip.addEventListener('click', () => loadPianoTrack(Number(chip.dataset.trackIdx), true));
       });
 
       syncUI();
     }
 
-    return { toggle, next, prev, selectTrack, startIfNotMuted, playChime, initControls, isPlaying: () => playing };
+    return { toggle, startIfNotMuted, playChime, initControls };
   })();
 
   /* =========================================================

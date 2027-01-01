@@ -75,7 +75,7 @@
         </svg>
       </button>
 
-      <button type="button" class="icon-btn" id="audioToggleBtn" title="Romantic Music" aria-label="Toggle romantic music" aria-pressed="false">
+      <button type="button" class="icon-btn" id="audioToggleBtn" title="Bangla Romantic Songs" aria-label="Open Bangla romantic music player" aria-pressed="false">
         <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
           <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
           <line x1="22" y1="9" x2="16" y2="15"></line>
@@ -148,6 +148,11 @@
               </svg>
             </a>
           </div>
+
+          <button type="button" class="hero-song-pill hero__reveal" style="--d: 0.36s" id="heroSongBtn">
+            <span class="hero-song-pill__dot" aria-hidden="true"></span>
+            <span lang="bn">♪ ঝুম — Minar Rahman · Play Song</span>
+          </button>
 
           <div class="hero__meta hero__reveal" style="--d: 0.4s">
             <div class="hero__stat">
@@ -480,7 +485,16 @@
             <span class="credits-value">Cinema 2.35:1 · Touch Deck · Lightbox Zoom</span>
           </div>
           <div class="credits-item">
-            <span class="credits-label">Bangla Soundtrack (Tap to Play)</span>
+            <span class="credits-label">Bangla Romantic Songs (Official YouTube)</span>
+            <div class="track-chips">
+              <button type="button" class="track-chip track-chip--yt" data-yt-idx="0">♪ ঝুম — Minar</button>
+              <button type="button" class="track-chip track-chip--yt" data-yt-idx="1">♪ চলো নিরালায় — Poran</button>
+              <button type="button" class="track-chip track-chip--yt" data-yt-idx="2">♪ ভালবাসার মরশুম — Arijit</button>
+            </div>
+            <span class="credits-note">Embedded via official YouTube channels (Gaanchill Music · Live Tech · SVF)</span>
+          </div>
+          <div class="credits-item">
+            <span class="credits-label">Piano Instrumentals (Offline MP3)</span>
             <div class="track-chips">
               <button type="button" class="track-chip" data-track-idx="0">♪ আমারও পরাণ যাহা চায়</button>
               <button type="button" class="track-chip" data-track-idx="1">♪ ফুলে ফুলে ঢলে ঢলে</button>
@@ -576,7 +590,7 @@
           <div class="cinema-modal__top-actions">
             <button type="button" class="modal-pill" id="modalFitToggle" title="Switch frame fit">Scope</button>
             <button type="button" class="modal-pill" id="modalSpeedToggle" title="Playback speed">Normal</button>
-            <button type="button" class="modal-icon-btn" id="modalAudioBtn" title="Romantic Music" aria-label="Toggle romantic music">
+            <button type="button" class="modal-icon-btn" id="modalAudioBtn" title="Bangla Romantic Songs" aria-label="Open Bangla romantic music player">
               <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"></path><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>
               <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
             </button>
@@ -690,32 +704,72 @@
     </div>
   </div>
 
-  <!-- Floating Bangla Romantic Music Mini-Player (Appears on Play) -->
-  <div class="music-bar" id="musicBar" role="region" aria-label="Bangla romantic music player" aria-hidden="true">
-    <div class="music-bar__eq" aria-hidden="true">
-      <span></span><span></span><span></span>
+  <!-- Floating Bangla Romantic Music Player (Official YouTube Vocals + Offline Piano MP3s) -->
+  <div class="music-bar" id="musicBar" data-mode="youtube" role="region" aria-label="Bangla romantic music player" aria-hidden="true">
+    <div class="music-bar__header">
+      <div class="music-mode-tabs" role="tablist" aria-label="Music source">
+        <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-music-mode="youtube">Vocal Song</button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-music-mode="piano">Piano MP3</button>
+      </div>
+      <div class="music-bar__header-right">
+        <a id="musicYtLink" class="mb-link" href="https://www.youtube.com/watch?v=RWnFowWtT78" target="_blank" rel="noopener noreferrer" title="Open on YouTube" aria-label="Open on YouTube">↗</a>
+        <button type="button" class="mb-btn mb-btn--close" id="musicCloseBtn" aria-label="Close music player" title="Stop & close">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </div>
     </div>
-    <div class="music-bar__info">
-      <div class="music-bar__bn" id="musicTitleBn" lang="bn">আমারও পরাণ যাহা চায়</div>
-      <div class="music-bar__en" id="musicTitleEn">Amaro Porano Jaha Chay · Piano</div>
-      <button type="button" class="music-bar__progress" id="musicProgress" aria-label="Seek track">
-        <span class="music-bar__progress-fill" id="musicProgressFill"></span>
-      </button>
+
+    <!-- YouTube Official Vocal Embed Pane -->
+    <div class="music-pane music-pane--yt" id="musicPaneYt">
+      <div class="yt-frame-wrap" id="ytFrameWrap">
+        <iframe
+          id="ytPlayer"
+          title="Bangla Romantic Song Player"
+          allow="autoplay; encrypted-media; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div class="yt-track-row">
+        <button type="button" class="mb-btn" id="ytPrevBtn" aria-label="Previous vocal song" title="Previous">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+        <div class="music-bar__info">
+          <div class="music-bar__bn" id="ytTitleBn" lang="bn">ঝুম — Minar Rahman</div>
+          <div class="music-bar__en" id="ytTitleEn">Gaanchill Music · Official YouTube</div>
+        </div>
+        <button type="button" class="mb-btn" id="ytNextBtn" aria-label="Next vocal song" title="Next">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+        </button>
+      </div>
     </div>
-    <div class="music-bar__btns">
-      <button type="button" class="mb-btn" id="musicPrevBtn" aria-label="Previous song" title="Previous song">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
-      </button>
-      <button type="button" class="mb-btn mb-btn--gold" id="musicPlayBtn" aria-label="Pause song" title="Play / Pause">
-        <svg class="icon-pause" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"></rect><rect x="13.5" y="5" width="4" height="14" rx="1"></rect></svg>
-        <svg class="icon-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13c0 .8.9 1.2 1.5.8l9.8-6.5c.6-.4.6-1.2 0-1.6L9.5 4.7c-.6-.4-1.5 0-1.5.8z"></path></svg>
-      </button>
-      <button type="button" class="mb-btn" id="musicNextBtn" aria-label="Next song" title="Next song">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
-      </button>
-      <button type="button" class="mb-btn mb-btn--close" id="musicCloseBtn" aria-label="Hide player" title="Hide player">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
-      </button>
+
+    <!-- Offline Rabindra Sangeet Piano MP3 Pane -->
+    <div class="music-pane music-pane--piano" id="musicPanePiano" hidden>
+      <div class="music-piano-row">
+        <div class="music-bar__eq" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="music-bar__info">
+          <div class="music-bar__bn" id="musicTitleBn" lang="bn">আমারও পরাণ যাহা চায়</div>
+          <div class="music-bar__en" id="musicTitleEn">Amaro Porano Jaha Chay · Piano</div>
+          <button type="button" class="music-bar__progress" id="musicProgress" aria-label="Seek track">
+            <span class="music-bar__progress-fill" id="musicProgressFill"></span>
+          </button>
+        </div>
+        <div class="music-bar__btns">
+          <button type="button" class="mb-btn" id="musicPrevBtn" aria-label="Previous piano track" title="Previous">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+          </button>
+          <button type="button" class="mb-btn mb-btn--gold" id="musicPlayBtn" aria-label="Pause song" title="Play / Pause">
+            <svg class="icon-pause" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"></rect><rect x="13.5" y="5" width="4" height="14" rx="1"></rect></svg>
+            <svg class="icon-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13c0 .8.9 1.2 1.5.8l9.8-6.5c.6-.4.6-1.2 0-1.6L9.5 4.7c-.6-.4-1.5 0-1.5.8z"></path></svg>
+          </button>
+          <button type="button" class="mb-btn" id="musicNextBtn" aria-label="Next piano track" title="Next">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 

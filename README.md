@@ -3,10 +3,15 @@
 A mobile-first, interactive portrait & cinematic photo gallery built with zero-build HTML, CSS, and vanilla JavaScript.
 
 ## Features
-- **Cinematic Reel & Fullscreen Theater Mode** — Slow Ken Burns camera motion, `2.35:1` scope / `16:9` wide / `4:5` portrait framing, golden light-leak dissolves, touch tap zones, playback speed control, and a floating **Bangla romantic song mini-player** featuring 3 timeless Rabindra Sangeet piano tracks.
+- **Cinematic Reel & Fullscreen Theater Mode** — Slow Ken Burns camera motion, `2.35:1` scope / `16:9` wide / `4:5` portrait framing, golden light-leak dissolves, touch tap zones, playback speed control, and a dual **Bangla Romantic Music Player** (official YouTube vocal embeds + offline Rabindra Sangeet piano MP3s).
 
 ## Music Credits
-All bundled MP3 tracks are **CC BY 4.0** piano covers by **Paramanu Sarkar** (via Wikimedia Commons):
+**Official YouTube Vocal Songs** (embedded via official channels):
+- *Jhoom (ঝুম)* — Minar Rahman (Gaanchill Music)
+- *Cholo Niralai (চলো নিরালায়)* — Ayon Chaklader & Atiya Anisha (*Poran*, Live Tech)
+- *Bhalobashar Morshum (ভালবাসার মরশুম)* — Arijit Singh (*X=Prem*, SVF)
+
+**Offline Piano MP3s** — **CC BY 4.0** piano covers by **Paramanu Sarkar** (via Wikimedia Commons):
 - *Amaro Porano Jaha Chay* (আমারও পরাণ যাহা চায়) — Rabindranath Tagore
 - *Phule Phule Dhole Dhole* (ফুলে ফুলে ঢলে ঢলে) — Rabindranath Tagore
 - *Pran Chai Chokkhu Na Chay* (প্রাণ চায় চক্ষু না চায়) — Rabindranath Tagore
