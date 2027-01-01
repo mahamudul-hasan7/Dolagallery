@@ -585,6 +585,19 @@ html[data-theme="light"] .ambient-glow {
   display: block;
 }
 
+#audioToggleBtn.is-playing,
+#modalAudioBtn.is-playing {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--gold-tint);
+  animation: musicGlow 2.4s ease-in-out infinite;
+}
+
+@keyframes musicGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 190, 50, 0.0); }
+  50% { box-shadow: 0 0 0 5px rgba(242, 190, 50, 0.16), 0 0 18px rgba(242, 190, 50, 0.25); }
+}
+
 html[data-theme="dark"] #themeToggleBtn .icon-moon { display: none; }
 html[data-theme="light"] #themeToggleBtn .icon-sun { display: none; }
 

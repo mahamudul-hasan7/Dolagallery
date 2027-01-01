@@ -3,7 +3,7 @@
 A mobile-first, interactive portrait & cinematic photo gallery built with zero-build HTML, CSS, and vanilla JavaScript.
 
 ## Features
-- **Cinematic Reel & Fullscreen Theater Mode** — Slow Ken Burns camera motion, `2.35:1` scope / `16:9` wide / `4:5` portrait framing, golden light-leak dissolves, touch tap zones, playback speed control, and optional ambient Web Audio pad.
+- **Cinematic Reel & Fullscreen Theater Mode** — Slow Ken Burns camera motion, `2.35:1` scope / `16:9` wide / `4:5` portrait framing, golden light-leak dissolves, touch tap zones, playback speed control, and a built-in romantic felt-piano & warm strings soundtrack (with concert-hall reverb).
 - **Curated Gallery** — Editorial bento layout & uniform Grid toggle, animated category filter pill (`All`, `Close-ups`, `Portraits`, `Group`, `Saved`), persistent favorites (`localStorage`), 3D hover tilt & spotlight glow.
 - **Interactive 3D Swipeable Card Deck** — Pointer/touch drag physics, shuffle, dot indicators, and synced English + Bengali captions.
 - **Fullscreen Lightbox** — Pinch/double-tap/wheel zoom, swipe navigation, swipe-down dismiss, 7-thumbnail filmstrip, download JPG, and native share.
