@@ -480,6 +480,15 @@
             <span class="credits-value">Cinema 2.35:1 · Touch Deck · Lightbox Zoom</span>
           </div>
           <div class="credits-item">
+            <span class="credits-label">Bangla Soundtrack (Tap to Play)</span>
+            <div class="track-chips">
+              <button type="button" class="track-chip" data-track-idx="0">♪ আমারও পরাণ যাহা চায়</button>
+              <button type="button" class="track-chip" data-track-idx="1">♪ ফুলে ফুলে ঢলে ঢলে</button>
+              <button type="button" class="track-chip" data-track-idx="2">♪ প্রাণ চায় চক্ষু না চায়</button>
+            </div>
+            <span class="credits-note">Rabindra Sangeet · Piano covers by Paramanu Sarkar (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" class="credits-link">CC BY 4.0</a> via Wikimedia Commons)</span>
+          </div>
+          <div class="credits-item">
             <span class="credits-label">Palette (Tap to Copy)</span>
             <div class="palette-swatches">
               <button type="button" class="swatch" data-color="#F2BE32" style="--sw: #F2BE32" title="Copy Marigold Gold #F2BE32">
@@ -678,6 +687,35 @@
         </div>
       </div>
       <div class="lightbox__filmstrip" id="lbFilmstrip" aria-label="Thumbnail strip"></div>
+    </div>
+  </div>
+
+  <!-- Floating Bangla Romantic Music Mini-Player (Appears on Play) -->
+  <div class="music-bar" id="musicBar" role="region" aria-label="Bangla romantic music player" aria-hidden="true">
+    <div class="music-bar__eq" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="music-bar__info">
+      <div class="music-bar__bn" id="musicTitleBn" lang="bn">আমারও পরাণ যাহা চায়</div>
+      <div class="music-bar__en" id="musicTitleEn">Amaro Porano Jaha Chay · Piano</div>
+      <button type="button" class="music-bar__progress" id="musicProgress" aria-label="Seek track">
+        <span class="music-bar__progress-fill" id="musicProgressFill"></span>
+      </button>
+    </div>
+    <div class="music-bar__btns">
+      <button type="button" class="mb-btn" id="musicPrevBtn" aria-label="Previous song" title="Previous song">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+      </button>
+      <button type="button" class="mb-btn mb-btn--gold" id="musicPlayBtn" aria-label="Pause song" title="Play / Pause">
+        <svg class="icon-pause" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"></rect><rect x="13.5" y="5" width="4" height="14" rx="1"></rect></svg>
+        <svg class="icon-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13c0 .8.9 1.2 1.5.8l9.8-6.5c.6-.4.6-1.2 0-1.6L9.5 4.7c-.6-.4-1.5 0-1.5.8z"></path></svg>
+      </button>
+      <button type="button" class="mb-btn" id="musicNextBtn" aria-label="Next song" title="Next song">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+      </button>
+      <button type="button" class="mb-btn mb-btn--close" id="musicCloseBtn" aria-label="Hide player" title="Hide player">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
     </div>
   </div>
 

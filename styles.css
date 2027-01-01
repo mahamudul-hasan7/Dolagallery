@@ -2533,6 +2533,225 @@ html[data-theme="light"] .filter-btn.is-active {
   background: var(--bg-elevated);
 }
 
+.track-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.track-chip {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-line);
+  background: var(--bg-soft);
+  font-family: var(--font-bn);
+  font-size: 0.78rem;
+  color: var(--ink);
+  transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.track-chip:active {
+  transform: scale(0.95);
+}
+
+.track-chip.is-active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #161006;
+  font-weight: 600;
+}
+
+.credits-note {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  margin-top: 2px;
+}
+
+.credits-link {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* =========================================================
+   FLOATING BANGLA ROMANTIC MUSIC MINI-PLAYER
+   ========================================================= */
+
+.music-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--dock-h) + var(--safe-b) + 20px);
+  transform: translate3d(-50%, 18px, 0);
+  width: min(352px, calc(100vw - 24px - var(--safe-l) - var(--safe-r)));
+  z-index: 89;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 18px;
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid var(--gold-line);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.4s var(--ease-cinematic), visibility 0.35s ease;
+}
+
+.music-bar.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+  transform: translate3d(-50%, 0, 0);
+}
+
+@media (min-width: 769px) {
+  .music-bar {
+    left: calc(24px + var(--safe-l));
+    bottom: 24px;
+    transform: translate3d(0, 18px, 0);
+    width: 344px;
+  }
+  .music-bar.is-open {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+body.modal-open .music-bar {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.music-bar__eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  width: 16px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.music-bar__eq span {
+  display: block;
+  width: 3px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--gold);
+  transition: height 0.25s ease;
+}
+
+.music-bar.is-playing .music-bar__eq span:nth-child(1) { animation: eqBounce 0.75s ease-in-out infinite; }
+.music-bar.is-playing .music-bar__eq span:nth-child(2) { animation: eqBounce 0.58s ease-in-out 0.14s infinite; }
+.music-bar.is-playing .music-bar__eq span:nth-child(3) { animation: eqBounce 0.68s ease-in-out 0.28s infinite; }
+
+@keyframes eqBounce {
+  0%, 100% { height: 4px; }
+  50% { height: 17px; }
+}
+
+.music-bar__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.music-bar__bn {
+  font-family: var(--font-bn);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.music-bar__en {
+  font-size: 0.63rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-bar__progress {
+  position: relative;
+  margin-top: 4px;
+  width: 100%;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--border);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.music-bar__progress-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
+  border-radius: 99px;
+}
+
+.music-bar__btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.mb-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--ink);
+  transition: transform 0.18s var(--ease-spring), border-color 0.2s ease, color 0.2s ease;
+}
+
+.mb-btn:active { transform: scale(0.88); }
+
+.mb-btn--gold {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #161006;
+  width: 34px;
+  height: 34px;
+}
+
+.mb-btn--close {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  width: 26px;
+  height: 26px;
+}
+
+#musicPlayBtn .icon-play { display: none; }
+#musicPlayBtn.is-paused .icon-pause { display: none; }
+#musicPlayBtn.is-paused .icon-play { display: block; }
+
+@media (hover: hover) and (pointer: fine) {
+  .track-chip:hover { border-color: var(--gold); color: var(--gold); }
+  .track-chip.is-active:hover { color: #161006; }
+  .mb-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .mb-btn--gold:hover { color: #161006; background: var(--gold-bright); }
+}
+
 @media (min-width: 640px) {
   .credits-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -3292,7 +3511,7 @@ html[data-theme="light"] .filter-btn.is-active {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--dock-h) + var(--safe-b) + 18px);
+  bottom: calc(var(--dock-h) + var(--safe-b) + 92px);
   transform: translate3d(-50%, 16px, 0);
   z-index: 420;
   padding: 10px 18px;

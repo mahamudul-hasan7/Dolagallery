@@ -207,367 +207,184 @@
   }
 
   /* =========================================================
-     ROMANTIC CINEMA MUSIC ENGINE (Felt Piano + Warm Strings + Hall Reverb)
-     Original 16-bar composition in F Major (68 BPM, seamless loop)
+     BANGLA ROMANTIC MUSIC PLAYER (Real MP3 Playlist — CC BY 4.0)
+     Rabindra Sangeet · Piano by Paramanu Sarkar (Wikimedia Commons)
      ========================================================= */
 
-  const RomanticMusic = (() => {
-    const NOTE_MAP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-
-    function noteToFreq(name) {
-      const m = /^([A-G])([#b]?)(-?\d)$/.exec(name);
-      if (!m) return 440;
-      let semi = NOTE_MAP[m[1]];
-      if (m[2] === '#') semi += 1;
-      else if (m[2] === 'b') semi -= 1;
-      const octave = Number(m[3]);
-      const midi = (octave + 1) * 12 + semi;
-      return 440 * Math.pow(2, (midi - 69) / 12);
+  const BANGLA_TRACKS = [
+    {
+      bn: 'আমারও পরাণ যাহা চায়',
+      en: 'Amaro Porano Jaha Chay · Piano',
+      src: 'assets/audio/amaro-porano-jaha-chay.mp3'
+    },
+    {
+      bn: 'ফুলে ফুলে ঢলে ঢলে',
+      en: 'Phule Phule Dhole Dhole · Piano',
+      src: 'assets/audio/phule-phule-dhole-dhole.mp3'
+    },
+    {
+      bn: 'প্রাণ চায় চক্ষু না চায়',
+      en: 'Pran Chai Chokkhu Na Chay · Piano',
+      src: 'assets/audio/pran-chai-chokkhu-na-chay.mp3'
     }
+  ];
 
-    // 68 BPM — slow, tender, cinematic felt-piano romance
-    const BPM = 68;
-    const BEAT = 60 / BPM;
-    const TOTAL_BARS = 16;
+  const RomanticMusic = (() => {
+    const audio = new Audio();
+    audio.preload = 'metadata';
+    audio.volume = 0.72;
+    audio.src = BANGLA_TRACKS[0].src;
 
-    // 16-bar progression: warm strings pad + broken-chord LH piano + singing RH melody
-    const SCORE = [
-      // Section A — Tender Opening
-      {
-        pad: ['F3', 'A3', 'C4', 'E4'],
-        lh: [[0, 'F2', 0.42, 3.8], [0.5, 'C3', 0.30, 3.2], [1.0, 'G3', 0.28, 2.7], [1.5, 'A3', 0.26, 2.3], [2.0, 'C4', 0.28, 1.8], [2.5, 'A3', 0.24, 1.4], [3.0, 'G3', 0.25, 1.1]],
-        rh: [[0, 'C5', 0.72, 1.65], [1.5, 'D5', 0.62, 0.65], [2.0, 'C5', 0.68, 1.15], [3.0, 'A4', 0.60, 1.25]]
-      },
-      {
-        pad: ['E3', 'G3', 'C4', 'D4'],
-        lh: [[0, 'E2', 0.40, 3.8], [0.5, 'C3', 0.29, 3.2], [1.0, 'G3', 0.28, 2.7], [1.5, 'C4', 0.25, 2.2], [2.0, 'D4', 0.28, 1.8], [2.5, 'C4', 0.24, 1.4], [3.0, 'G3', 0.24, 1.1]],
-        rh: [[0, 'G4', 0.68, 2.1], [2.0, 'A4', 0.60, 0.6], [2.5, 'G4', 0.56, 0.6], [3.0, 'E4', 0.58, 1.25]]
-      },
-      {
-        pad: ['D3', 'F3', 'A3', 'C4', 'E4'],
-        lh: [[0, 'D2', 0.42, 3.8], [0.5, 'A2', 0.30, 3.2], [1.0, 'F3', 0.28, 2.7], [1.5, 'C4', 0.26, 2.2], [2.0, 'E4', 0.27, 1.8], [2.5, 'C4', 0.23, 1.4], [3.0, 'A3', 0.25, 1.1]],
-        rh: [[0, 'F4', 0.66, 1.6], [1.5, 'A4', 0.64, 0.65], [2.0, 'C5', 0.72, 1.1], [3.0, 'D5', 0.70, 1.2]]
-      },
-      {
-        pad: ['Bb2', 'D3', 'F3', 'A3'],
-        lh: [[0, 'Bb1', 0.42, 3.8], [0.5, 'F2', 0.30, 3.2], [1.0, 'D3', 0.28, 2.7], [1.5, 'A3', 0.26, 2.2], [2.0, 'C4', 0.26, 1.8], [2.5, 'A3', 0.23, 1.4], [3.0, 'F3', 0.24, 1.1]],
-        rh: [[0, 'C5', 0.68, 1.1], [1.0, 'Bb4', 0.64, 1.1], [2.0, 'A4', 0.66, 1.6], [3.5, 'G4', 0.58, 0.75]]
-      },
-      // Section B — Rising Emotion
-      {
-        pad: ['F3', 'A3', 'C4', 'G4'],
-        lh: [[0, 'F2', 0.46, 3.8], [0.5, 'C3', 0.32, 3.2], [1.0, 'A3', 0.30, 2.6], [1.5, 'C4', 0.29, 2.2], [2.0, 'F4', 0.28, 1.8], [2.5, 'C4', 0.25, 1.4], [3.0, 'A3', 0.26, 1.1]],
-        rh: [[0, 'A4', 0.66, 1.1], [1.0, 'C5', 0.70, 0.62], [1.5, 'F5', 0.80, 1.65], [3.0, 'E5', 0.72, 1.2]]
-      },
-      {
-        pad: ['E3', 'G3', 'C4', 'D4'],
-        lh: [[0, 'E2', 0.44, 3.8], [0.5, 'C3', 0.32, 3.2], [1.0, 'G3', 0.30, 2.6], [1.5, 'C4', 0.28, 2.2], [2.0, 'E4', 0.27, 1.8], [2.5, 'C4', 0.25, 1.4], [3.0, 'G3', 0.25, 1.1]],
-        rh: [[0, 'D5', 0.76, 1.6], [1.5, 'C5', 0.68, 0.65], [2.0, 'G4', 0.64, 1.15], [3.0, 'C5', 0.70, 1.2]]
-      },
-      {
-        pad: ['D3', 'F3', 'A3', 'C4'],
-        lh: [[0, 'D2', 0.46, 3.8], [0.5, 'A2', 0.33, 3.2], [1.0, 'F3', 0.31, 2.6], [1.5, 'A3', 0.28, 2.2], [2.0, 'C4', 0.28, 1.8], [2.5, 'A3', 0.25, 1.4], [3.0, 'F3', 0.26, 1.1]],
-        rh: [[0, 'A4', 0.66, 1.1], [1.0, 'D5', 0.74, 1.1], [2.0, 'E5', 0.76, 1.1], [3.0, 'F5', 0.80, 1.25]]
-      },
-      {
-        pad: ['C3', 'F3', 'G3', 'C4'],
-        lh: [[0, 'C2', 0.46, 3.8], [0.5, 'G2', 0.32, 3.2], [1.0, 'F3', 0.30, 1.4], [2.0, 'C2', 0.36, 2.0], [2.5, 'G2', 0.28, 1.6], [3.0, 'E3', 0.30, 1.2]],
-        rh: [[0, 'F5', 0.76, 1.1], [1.0, 'E5', 0.72, 1.1], [2.0, 'D5', 0.66, 0.62], [2.5, 'C5', 0.70, 1.75]]
-      },
-      // Section C — Golden Cinema Swell (Chorus)
-      {
-        pad: ['Bb2', 'D3', 'F3', 'A3', 'C4'],
-        lh: [[0, 'Bb1', 0.50, 3.8], [0.5, 'F2', 0.35, 3.2], [1.0, 'D3', 0.33, 2.6], [1.5, 'A3', 0.32, 2.2], [2.0, 'C4', 0.30, 1.8], [2.5, 'A3', 0.27, 1.4], [3.0, 'D3', 0.28, 1.1]],
-        rh: [[0, 'F5', 0.84, 1.65], [1.5, 'D5', 0.74, 0.62], [2.0, 'C5', 0.76, 1.15], [3.0, 'A4', 0.70, 1.2]]
-      },
-      {
-        pad: ['E3', 'G3', 'C4', 'E4'],
-        lh: [[0, 'E2', 0.48, 3.8], [0.5, 'C3', 0.34, 3.2], [1.0, 'G3', 0.32, 2.6], [1.5, 'C4', 0.30, 2.2], [2.0, 'G4', 0.28, 1.8], [2.5, 'C4', 0.26, 1.4], [3.0, 'G3', 0.26, 1.1]],
-        rh: [[0, 'E5', 0.82, 1.65], [1.5, 'D5', 0.72, 0.62], [2.0, 'C5', 0.76, 1.15], [3.0, 'G4', 0.68, 1.25]]
-      },
-      {
-        pad: ['A2', 'E3', 'G3', 'C4'],
-        lh: [[0, 'A2', 0.45, 2.0], [0.5, 'E3', 0.31, 1.7], [1.0, 'G3', 0.29, 1.2], [2.0, 'D2', 0.46, 2.1], [2.5, 'A2', 0.33, 1.7], [3.0, 'F3', 0.31, 1.2], [3.5, 'C4', 0.26, 0.85]],
-        rh: [[0, 'C5', 0.72, 1.1], [1.0, 'E5', 0.82, 1.1], [2.0, 'D5', 0.78, 1.6], [3.5, 'A4', 0.66, 0.7]]
-      },
-      {
-        pad: ['G2', 'Bb2', 'D3', 'F3'],
-        lh: [[0, 'G2', 0.45, 2.0], [0.5, 'D3', 0.31, 1.7], [1.0, 'Bb3', 0.29, 1.2], [2.0, 'C2', 0.46, 2.1], [2.5, 'G2', 0.33, 1.7], [3.0, 'Bb2', 0.30, 1.2], [3.5, 'F3', 0.28, 0.85]],
-        rh: [[0, 'Bb4', 0.70, 1.6], [1.5, 'C5', 0.72, 0.62], [2.0, 'D5', 0.78, 1.1], [3.0, 'F5', 0.84, 1.2]]
-      },
-      // Section D — Tender Resolution
-      {
-        pad: ['F3', 'A3', 'C4', 'E4'],
-        lh: [[0, 'F2', 0.44, 3.8], [0.5, 'C3', 0.30, 3.2], [1.0, 'A3', 0.28, 2.6], [1.5, 'E4', 0.26, 2.2], [2.0, 'C4', 0.26, 1.8], [2.5, 'A3', 0.23, 1.4], [3.0, 'C3', 0.24, 1.1]],
-        rh: [[0, 'E5', 0.70, 0.6], [0.5, 'F5', 0.76, 1.15], [1.5, 'C5', 0.66, 0.62], [2.0, 'A4', 0.68, 2.2]]
-      },
-      {
-        pad: ['D3', 'F3', 'A3', 'E4'],
-        lh: [[0, 'D2', 0.42, 3.8], [0.5, 'A2', 0.29, 3.2], [1.0, 'F3', 0.27, 2.6], [1.5, 'E4', 0.24, 2.2], [2.0, 'C4', 0.24, 1.8], [2.5, 'A3', 0.22, 1.4], [3.0, 'F3', 0.22, 1.1]],
-        rh: [[0, 'D5', 0.68, 1.1], [1.0, 'C5', 0.64, 1.1], [2.0, 'A4', 0.62, 1.6], [3.5, 'F4', 0.54, 0.75]]
-      },
-      {
-        pad: ['G2', 'Bb2', 'D3', 'F3', 'A3'],
-        lh: [[0, 'G2', 0.40, 3.8], [0.5, 'D3', 0.28, 3.2], [1.0, 'Bb3', 0.26, 2.6], [1.5, 'F4', 0.24, 2.2], [2.0, 'D4', 0.23, 1.8], [2.5, 'Bb3', 0.21, 1.4], [3.0, 'D3', 0.22, 1.1]],
-        rh: [[0, 'G4', 0.62, 1.6], [1.5, 'Bb4', 0.60, 0.62], [2.0, 'D5', 0.66, 1.15], [3.0, 'C5', 0.64, 1.2]]
-      },
-      {
-        pad: ['C3', 'G3', 'Bb3', 'E4'],
-        lh: [[0, 'C2', 0.40, 3.8], [0.5, 'G2', 0.27, 3.2], [1.0, 'F3', 0.25, 1.4], [2.0, 'E3', 0.26, 2.1], [2.5, 'G3', 0.22, 1.6], [3.0, 'C4', 0.20, 1.2]],
-        rh: [[0, 'C5', 0.64, 1.6], [1.5, 'A4', 0.56, 0.62], [2.0, 'G4', 0.58, 2.2]]
-      }
-    ];
-
-    let ctx = null;
-    let masterGain = null;
-    let dryBus = null;
-    let reverbBus = null;
-    let noiseBuffer = null;
-    let schedulerTimer = null;
-    let nextBarTime = 0;
-    let barIdx = 0;
+    let trackIdx = 0;
     let playing = false;
     let userMuted = false;
+    let barOpen = false;
 
-    function createHallImpulse(audioCtx, duration = 2.6, decay = 2.4) {
-      const len = Math.floor(audioCtx.sampleRate * duration);
-      const buf = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
-      for (let ch = 0; ch < 2; ch++) {
-        const data = buf.getChannelData(ch);
-        let lp = 0;
-        for (let i = 0; i < len; i++) {
-          const white = Math.random() * 2 - 1;
-          // Warm dark hall damping
-          lp = lp * 0.72 + white * 0.28;
-          const env = Math.pow(1 - i / len, decay);
-          data[i] = lp * env * 0.48;
-        }
-      }
-      return buf;
-    }
+    const getEls = () => ({
+      bar: $('#musicBar'),
+      bn: $('#musicTitleBn'),
+      en: $('#musicTitleEn'),
+      fill: $('#musicProgressFill'),
+      playBtn: $('#musicPlayBtn')
+    });
 
-    function createFeltNoise(audioCtx) {
-      const len = Math.floor(audioCtx.sampleRate * 0.04);
-      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
-      }
-      return buf;
-    }
-
-    function init() {
-      if (ctx) return;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      ctx = new AudioCtx();
-
-      masterGain = ctx.createGain();
-      masterGain.gain.value = 0.0001;
-
-      const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -16;
-      comp.knee.value = 24;
-      comp.ratio.value = 3;
-      comp.attack.value = 0.025;
-      comp.release.value = 0.25;
-      masterGain.connect(comp);
-      comp.connect(ctx.destination);
-
-      dryBus = ctx.createGain();
-      dryBus.gain.value = 0.68;
-      dryBus.connect(masterGain);
-
-      const convolver = ctx.createConvolver();
-      convolver.buffer = createHallImpulse(ctx, 2.7, 2.5);
-      reverbBus = ctx.createGain();
-      reverbBus.gain.value = 0.56;
-      reverbBus.connect(convolver);
-      convolver.connect(masterGain);
-
-      noiseBuffer = createFeltNoise(ctx);
-    }
-
-    // Lush felt-piano note (multi-harmonic sine partials + subtle soft hammer thump)
-    function playPianoNote(noteName, startTime, velocity = 0.6, durBeats = 1.5) {
-      if (!ctx) return;
-      const freq = noteToFreq(noteName);
-      const dur = Math.max(0.45, durBeats * BEAT);
-      const amp = velocity * 0.16;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(Math.min(3400, 680 + velocity * 1900), startTime);
-      filter.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 1.9), startTime + dur * 0.85);
-      filter.Q.value = 0.55;
-
-      const noteGain = ctx.createGain();
-      noteGain.gain.setValueAtTime(0.0001, startTime);
-      noteGain.gain.linearRampToValueAtTime(amp, startTime + 0.016);
-      noteGain.gain.exponentialRampToValueAtTime(amp * 0.42, startTime + Math.min(0.28, dur * 0.35));
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur + 0.95);
-
-      filter.connect(noteGain);
-      noteGain.connect(dryBus);
-      noteGain.connect(reverbBus);
-
-      // Partials (warm fundamental + gentle 2nd & 3rd harmonics)
-      const partials = [
-        { mult: 1, gain: 1.0, detune: 0, endMul: 1.0 },
-        { mult: 1, gain: 0.24, detune: 2.2, endMul: 0.92 },
-        { mult: 2, gain: 0.28, detune: -1.4, endMul: 0.52 },
-        { mult: 3, gain: 0.08, detune: 1.6, endMul: 0.30 }
-      ];
-      partials.forEach((p) => {
-        const osc = ctx.createOscillator();
-        const pg = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq * p.mult;
-        osc.detune.value = p.detune;
-        pg.gain.setValueAtTime(p.gain, startTime);
-        pg.gain.exponentialRampToValueAtTime(0.0001, startTime + (dur + 0.85) * p.endMul);
-        osc.connect(pg);
-        pg.connect(filter);
-        osc.start(startTime);
-        osc.stop(startTime + dur + 1.15);
-      });
-
-      // Tiny soft felt key touch
-      if (noiseBuffer && velocity > 0.35) {
-        const src = ctx.createBufferSource();
-        src.buffer = noiseBuffer;
-        const ng = ctx.createGain();
-        ng.gain.value = velocity * 0.025;
-        src.connect(ng);
-        ng.connect(filter);
-        src.start(startTime);
-      }
-    }
-
-    // Legato warm cinema strings swell beneath each chord
-    function playStringPad(notes, startTime, durSec, volume = 0.036) {
-      if (!ctx) return;
-      const lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(360, startTime);
-      lp.frequency.linearRampToValueAtTime(760, startTime + durSec * 0.45);
-      lp.frequency.linearRampToValueAtTime(380, startTime + durSec + 0.8);
-      lp.Q.value = 0.7;
-
-      const padGain = ctx.createGain();
-      padGain.gain.setValueAtTime(0.0001, startTime);
-      padGain.gain.linearRampToValueAtTime(volume, startTime + 0.95);
-      padGain.gain.setValueAtTime(volume * 0.92, startTime + Math.max(1.0, durSec - 0.6));
-      padGain.gain.exponentialRampToValueAtTime(0.0001, startTime + durSec + 1.45);
-
-      lp.connect(padGain);
-      padGain.connect(dryBus);
-      padGain.connect(reverbBus);
-
-      notes.forEach((n, idx) => {
-        const f = noteToFreq(n);
-        [-5, 5].forEach((det) => {
-          const osc = ctx.createOscillator();
-          osc.type = idx === 0 ? 'triangle' : 'sawtooth';
-          osc.frequency.value = f;
-          osc.detune.value = det;
-          const og = ctx.createGain();
-          og.gain.value = idx === 0 ? 0.32 : 0.14;
-          osc.connect(og);
-          og.connect(lp);
-          osc.start(startTime);
-          osc.stop(startTime + durSec + 1.6);
-        });
-      });
-    }
-
-    function scheduleBar(bar, barStart) {
-      const barDur = 4 * BEAT;
-      const sectionC = barIdx >= 8 && barIdx < 12;
-      playStringPad(bar.pad, barStart, barDur, sectionC ? 0.044 : 0.030);
-
-      // Gentle human rubato micro-timing (+/- 12ms)
-      bar.lh.forEach(([beat, note, vel, dur]) => {
-        const jitter = (Math.random() - 0.5) * 0.014;
-        playPianoNote(note, barStart + beat * BEAT + Math.max(0, jitter), vel, dur);
-      });
-      bar.rh.forEach(([beat, note, vel, dur]) => {
-        const jitter = (Math.random() - 0.5) * 0.018;
-        playPianoNote(note, barStart + beat * BEAT + Math.max(0, jitter), vel, dur);
-      });
-    }
-
-    function tickScheduler() {
-      if (!playing || !ctx) return;
-      while (nextBarTime < ctx.currentTime + 0.55) {
-        scheduleBar(SCORE[barIdx], nextBarTime);
-        nextBarTime += 4 * BEAT;
-        barIdx = (barIdx + 1) % TOTAL_BARS;
-      }
-    }
-
-    function setPlaying(on, isUserAction = false) {
-      if (!ctx && on) init();
-      if (!ctx) {
-        if (isUserAction) showToast('Audio not supported in this browser');
-        return false;
-      }
-      if (isUserAction) userMuted = !on;
-      if (ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
-      }
-      const now = ctx.currentTime;
-      masterGain.gain.cancelScheduledValues(now);
-
-      if (on) {
-        if (!playing) {
-          playing = true;
-          nextBarTime = now + 0.08;
-          tickScheduler();
-          clearInterval(schedulerTimer);
-          schedulerTimer = setInterval(tickScheduler, 180);
-        }
-        masterGain.gain.setTargetAtTime(0.88, now, 0.35);
-      } else {
-        playing = false;
-        clearInterval(schedulerTimer);
-        schedulerTimer = null;
-        masterGain.gain.setTargetAtTime(0.0001, now, 0.22);
-      }
+    function loadTrack(idx, autoPlay) {
+      trackIdx = ((idx % BANGLA_TRACKS.length) + BANGLA_TRACKS.length) % BANGLA_TRACKS.length;
+      const t = BANGLA_TRACKS[trackIdx];
+      audio.src = t.src;
+      audio.currentTime = 0;
       syncUI();
-      return playing;
+      if (autoPlay) {
+        play(true);
+      }
+    }
+
+    function play(isUserAction = false) {
+      if (isUserAction) userMuted = false;
+      barOpen = true;
+      const p = audio.play();
+      playing = true;
+      syncUI();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          playing = false;
+          syncUI();
+          if (isUserAction) showToast('Tap play again to start audio');
+        });
+      }
+    }
+
+    function pause(isUserAction = false) {
+      if (isUserAction) userMuted = true;
+      audio.pause();
+      playing = false;
+      syncUI();
     }
 
     function toggle() {
-      const next = setPlaying(!playing, true);
-      showToast(next ? 'Romantic piano & strings playing ♪' : 'Music paused');
+      if (playing) {
+        pause(true);
+        showToast('Song paused');
+      } else {
+        play(true);
+        showToast(`♪ ${BANGLA_TRACKS[trackIdx].bn}`);
+      }
     }
 
     function startIfNotMuted() {
       if (!playing && !userMuted) {
-        setPlaying(true, false);
+        play(false);
       }
     }
 
-    // Soft F-major pentatonic harp shimmer on cinema scene change
+    function next() {
+      loadTrack(trackIdx + 1, true);
+      showToast(`♪ ${BANGLA_TRACKS[trackIdx].bn}`);
+    }
+
+    function prev() {
+      if (audio.currentTime > 4) {
+        audio.currentTime = 0;
+        return;
+      }
+      loadTrack(trackIdx - 1, true);
+      showToast(`♪ ${BANGLA_TRACKS[trackIdx].bn}`);
+    }
+
+    function selectTrack(idx) {
+      loadTrack(idx, true);
+      showToast(`♪ ${BANGLA_TRACKS[trackIdx].bn}`);
+    }
+
+    function hideBar() {
+      barOpen = false;
+      syncUI();
+    }
+
     function playChime() {
-      if (!playing || !ctx || ctx.state !== 'running') return;
-      const now = ctx.currentTime;
-      ['F5', 'A5', 'C6'].forEach((n, i) => {
-        playPianoNote(n, now + i * 0.085, 0.22, 1.4);
-      });
+      // Real Bangla song plays continuously without synthetic chime overlap
     }
 
     function syncUI() {
+      const { bar, bn, en, playBtn } = getEls();
+      const t = BANGLA_TRACKS[trackIdx];
+
       ['#audioToggleBtn', '#modalAudioBtn'].forEach((sel) => {
         const btn = $(sel);
         if (!btn) return;
         btn.classList.toggle('is-playing', playing);
         btn.setAttribute('aria-pressed', String(playing));
       });
+
+      if (bar) {
+        bar.classList.toggle('is-open', barOpen);
+        bar.classList.toggle('is-playing', playing);
+        bar.setAttribute('aria-hidden', String(!barOpen));
+      }
+      if (bn) bn.textContent = t.bn;
+      if (en) en.textContent = t.en;
+      if (playBtn) {
+        playBtn.classList.toggle('is-paused', !playing);
+        playBtn.setAttribute('aria-label', playing ? 'Pause song' : 'Play song');
+      }
+
+      $$('.track-chip').forEach((chip) => {
+        chip.classList.toggle('is-active', Number(chip.dataset.trackIdx) === trackIdx && playing);
+      });
     }
 
-    return { toggle, setPlaying, startIfNotMuted, playChime, isPlaying: () => playing };
+    function initControls() {
+      audio.addEventListener('ended', () => {
+        loadTrack(trackIdx + 1, true);
+      });
+      audio.addEventListener('timeupdate', () => {
+        const { fill } = getEls();
+        if (!fill || !audio.duration) return;
+        fill.style.width = `${Math.min(100, (audio.currentTime / audio.duration) * 100)}%`;
+      });
+      audio.addEventListener('play', () => { playing = true; syncUI(); });
+      audio.addEventListener('pause', () => { playing = false; syncUI(); });
+
+      $('#musicPlayBtn')?.addEventListener('click', toggle);
+      $('#musicPrevBtn')?.addEventListener('click', prev);
+      $('#musicNextBtn')?.addEventListener('click', next);
+      $('#musicCloseBtn')?.addEventListener('click', hideBar);
+
+      $('#musicProgress')?.addEventListener('click', (e) => {
+        if (!audio.duration) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        audio.currentTime = ratio * audio.duration;
+      });
+
+      $$('.track-chip').forEach((chip) => {
+        chip.addEventListener('click', () => selectTrack(Number(chip.dataset.trackIdx)));
+      });
+
+      syncUI();
+    }
+
+    return { toggle, next, prev, selectTrack, startIfNotMuted, playChime, initControls, isPlaying: () => playing };
   })();
 
   /* =========================================================
@@ -1913,6 +1730,7 @@
     initParticles();
     initCursor();
     initScrollFX();
+    RomanticMusic.initControls();
     initCinema();
     initGallery();
     initDeck();
