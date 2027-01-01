@@ -151,7 +151,7 @@
 
           <button type="button" class="hero-song-pill hero__reveal" style="--d: 0.36s" id="heroSongBtn">
             <span class="hero-song-pill__dot" aria-hidden="true"></span>
-            <span lang="bn">♪ ঝুম — Minar Rahman · Play Song</span>
+            <span lang="bn">♪ আমারও পরাণ যাহা চায় · Play Piano</span>
           </button>
 
           <div class="hero__meta hero__reveal" style="--d: 0.4s">
@@ -704,12 +704,12 @@
     </div>
   </div>
 
-  <!-- Floating Bangla Romantic Music Player (Official YouTube Vocals + Offline Piano MP3s) -->
-  <div class="music-bar" id="musicBar" data-mode="youtube" role="region" aria-label="Bangla romantic music player" aria-hidden="true">
+  <!-- Floating Bangla Romantic Music Player (Offline Piano MP3 Default + Official YouTube Vocals) -->
+  <div class="music-bar" id="musicBar" data-mode="piano" role="region" aria-label="Bangla romantic music player" aria-hidden="true">
     <div class="music-bar__header">
       <div class="music-mode-tabs" role="tablist" aria-label="Music source">
-        <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-music-mode="youtube">Vocal Song</button>
-        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-music-mode="piano">Piano MP3</button>
+        <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-music-mode="piano">Piano MP3</button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-music-mode="youtube">Vocal Song</button>
       </div>
       <div class="music-bar__header-right">
         <a id="musicYtLink" class="mb-link" href="https://www.youtube.com/watch?v=RWnFowWtT78" target="_blank" rel="noopener noreferrer" title="Open on YouTube" aria-label="Open on YouTube">↗</a>
@@ -720,7 +720,7 @@
     </div>
 
     <!-- YouTube Official Vocal Embed Pane -->
-    <div class="music-pane music-pane--yt" id="musicPaneYt">
+    <div class="music-pane music-pane--yt" id="musicPaneYt" hidden>
       <div class="yt-frame-wrap" id="ytFrameWrap">
         <iframe
           id="ytPlayer"
@@ -745,7 +745,7 @@
     </div>
 
     <!-- Offline Rabindra Sangeet Piano MP3 Pane -->
-    <div class="music-pane music-pane--piano" id="musicPanePiano" hidden>
+    <div class="music-pane music-pane--piano" id="musicPanePiano">
       <div class="music-piano-row">
         <div class="music-bar__eq" aria-hidden="true">
           <span></span><span></span><span></span>

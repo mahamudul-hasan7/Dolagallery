@@ -254,7 +254,7 @@
     audio.volume = 0.72;
     audio.src = BANGLA_TRACKS[0].src;
 
-    let mode = 'youtube'; // 'youtube' | 'piano'
+    let mode = 'piano'; // 'piano' (default) | 'youtube'
     let ytIdx = 0;
     let pianoIdx = 0;
     let ytActive = false;
@@ -393,7 +393,8 @@
 
     function startIfNotMuted() {
       if (!userClosed && !ytActive && !pianoPlaying) {
-        loadYtTrack(ytIdx, true);
+        if (mode === 'youtube') loadYtTrack(ytIdx, true);
+        else playPiano(false);
       }
     }
 
@@ -470,7 +471,10 @@
         tab.addEventListener('click', () => switchMode(tab.dataset.musicMode));
       });
 
-      $('#heroSongBtn')?.addEventListener('click', () => loadYtTrack(0, true));
+      $('#heroSongBtn')?.addEventListener('click', () => {
+        loadPianoTrack(0, true);
+        showToast(`♪ ${BANGLA_TRACKS[0].bn}`);
+      });
       $('#ytPrevBtn')?.addEventListener('click', prevYt);
       $('#ytNextBtn')?.addEventListener('click', nextYt);
 
